@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        <ITACHI>
+            <TECCH></TECCH>
+    </title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Fira+Code&display=swap" rel="stylesheet">
+
+    <style>
+         :root {
+            --primary: #ff004c;
+            --secondary: #8f00ff;
+            --bg: #0f0f1a;
+            --text: #ffffff;
+            --card: rgba(255, 255, 255, 0.05);
+        }
+        
+        .light {
+            --bg: #f5f5f5;
+            --text: #111;
+            --card: rgba(0, 0, 0, 0.05);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        body {
+            background: var(--bg);
+            color: var(--text);
+            transition: .4s;
+            overflow-x: hidden;
+        }
+        
+        nav {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 8%;
+            backdrop-filter: blur(10px);
+            position: fixed;
+            width: 100%;
+            z-index: 10;
+        }
+        
+        nav h1 {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        
+        nav button {
+            padding: 8px 15px;
+            border: 1px solid var(--primary);
+            background: none;
+            color: var(--text);
+            cursor: pointer;
+        }
+        
+        section {
+            padding: 120px 8%;
+        }
+        
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .hero h2 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+        
+        .card {
+            background: var(--card);
+            padding: 25px;
+            border-radius: 15px;
+            backdrop-filter: blur(15px);
+            margin-top: 20px;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .repo {
+            padding: 20px;
+            border-radius: 12px;
+            background: var(--card);
+            transition: .3s;
+        }
+        
+        .repo:hover {
+            transform: translateY(-5px);
+        }
+        
+        .terminal {
+            background: black;
+            color: #00ff88;
+            font-family: 'Fira Code', monospace;
+            padding: 20px;
+            border-radius: 12px;
+            height: 300px;
+            overflow: auto;
+        }
+        
+        input {
+            background: none;
+            border: none;
+            color: #00ff88;
+            width: 100%;
+            outline: none;
+            font-family: 'Fira Code', monospace;
+        }
+        
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="particles"></canvas>
+
+    <nav>
+        <h1>ITACHI.dev</h1>
+        <button onclick="toggleMode()">Toggle Mode</button>
+    </nav>
+
+    <section class="hero">
+        <h2>Developer • Creator • Builder</h2>
+        <p>Construindo experiências digitais com visão estratégica e execução de alta performance.</p>
+    </section>
+
+    <section>
+        <h2>Repositórios (GitHub API)</h2>
+        <div class="grid" id="repos"></div>
+    </section>
+
+    <section>
+        <h2>Terminal Interativo</h2>
+        <div class="terminal" id="terminal">
+            <div>ITACHI@dev:~$ Digite "help"</div>
+        </div>
+        <input type="text" id="command" placeholder="Digite um comando...">
+    </section>
+
+    <section>
+        <h2>3D Base (Preparado)</h2>
+        <div class="card">
+            Estrutura pronta para integração com Three.js (adicionar cena 3D futurista).
+        </div>
+    </section>
+
+    <script>
+        // Toggle Mode
+        function toggleMode() {
+            document.body.classList.toggle("light");
+        }
+
+        // Particles
+        const canvas = document.getElementById("particles");
+        const ctx = canvas.getContext("2d");
+        canvas.width = innerWidth;
+        canvas.height = innerHeight;
+
+        let particles = [];
+        for (let i = 0; i < 80; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 2,
+                d: Math.random() * 1
+            });
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "rgba(255,0,76,0.6)";
+            particles.forEach(p => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+                p.y += p.d;
+                if (p.y > canvas.height) {
+                    p.y = 0;
+                    p.x = Math.random() * canvas.width;
+                }
+            });
+        }
+        setInterval(draw, 33);
+
+        // GitHub API
+        fetch("https://api.github.com/users/seuusuario/repos")
+            .then(res => res.json())
+            .then(data => {
+                const container = document.getElementById("repos");
+                data.slice(0, 6).forEach(repo => {
+                    container.innerHTML += `
+      <div class="repo">
+        <h3>${repo.name}</h3>
+        <p>${repo.description||"Sem descrição"}</p>
+        <a href="${repo.html_url}" target="_blank">Ver Projeto</a>
+      </div>
+    `;
+                });
+            });
+
+        // Terminal
+        const input = document.getElementById("command");
+        const terminal = document.getElementById("terminal");
+
+        input.addEventListener("keypress", function(e) {
+            if (e.key === "Enter") {
+                const cmd = input.value;
+                terminal.innerHTML += `<div>ITACHI@dev:~$ ${cmd}</div>`;
+                process(cmd);
+                input.value = "";
+                terminal.scrollTop = terminal.scrollHeight;
+            }
+        });
+
+        function process(cmd) {
+            if (cmd === "help") {
+                terminal.innerHTML += `<div>Comandos: about | skills | clear</div>`;
+            } else if (cmd === "about") {
+                terminal.innerHTML += `<div>Desenvolvedor focado em web futurista.</div>`;
+            } else if (cmd === "skills") {
+                terminal.innerHTML += `<div>HTML, CSS, JS, Node.js</div>`;
+            } else if (cmd === "clear") {
+                terminal.innerHTML = "";
+            } else {
+                terminal.innerHTML += `<div>Comando não reconhecido.</div>`;
+            }
+        }
+    </script>
+
+</body>
+
+</html>
